@@ -1,0 +1,38 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nextwork-flask-backend
+  namespace: default
+  labels:
+    app: nextwork-flask-backend
+  annotations:
+    nextwork.io/project: "Kubernetes x AWS series"
+    nextwork.io/purpose: "Run 3 replicas of the Flask backend; Kubernetes keeps 3 running at all times"
+spec:
+  replicas: 3                       # how many identical pods to keep running
+  selector:
+    matchLabels:
+      app: nextwork-flask-backend   # which pods this Deployment owns
+  template:
+    metadata:
+      labels:
+        app: nextwork-flask-backend # must match the selector above
+    spec:
+      containers:
+        - name: nextwork-flask-backend
+          image: IMAGE_PLACEHOLDER  # on EKS: <account>.dkr.ecr.<region>.amazonaws.com/nextwork-flask-backend:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080   # port Flask listens on
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 250m, memory: 128Mi}
+          readinessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8080}
+            initialDelaySeconds: 10
+            periodSeconds: 10

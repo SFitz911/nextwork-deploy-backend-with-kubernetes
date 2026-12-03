@@ -1,0 +1,11 @@
+# Local stand-in for the 3-node EKS node group (1 control plane + 3 workers)
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: nextwork-eks-cluster
+networking:
+  kubeProxyMode: nftables   # iptables-mode kube-proxy can't load xt_statistic in my nested sandbox
+nodes:
+  - role: control-plane
+  - role: worker
+  - role: worker
+  - role: worker

@@ -1,0 +1,15 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nextwork-flask-backend
+  annotations:
+    nextwork.io/purpose: "Expose the backend pods on a stable NodePort"
+spec:
+  selector:
+    app: nextwork-flask-backend   # send traffic to pods with this label
+  type: NodePort                  # reachable on every node's IP
+  ports:
+    - port: 8080
+      targetPort: 8080
+      protocol: TCP
